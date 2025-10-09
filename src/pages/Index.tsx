@@ -3,16 +3,26 @@ import { Button } from "@/components/ui/button";
 import { SudokuGrid } from "@/components/SudokuGrid";
 import { useToast } from "@/hooks/use-toast";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   createEmptyGrid,
   deepCopyGrid,
   solveSudoku,
   solveCell,
   type SudokuGrid as GridType,
+  type SudokuType,
 } from "@/utils/sudokuSolver";
 import { Sparkles, RotateCcw, Eraser, Lightbulb } from "lucide-react";
 
 const Index = () => {
-  const [grid, setGrid] = useState<GridType>(createEmptyGrid());
+  const [sudokuType, setSudokuType] = useState<SudokuType>("standard");
+  const [gridSize, setGridSize] = useState<number>(9);
+  const [grid, setGrid] = useState<GridType>(createEmptyGrid(9));
   const [userEnteredCells, setUserEnteredCells] = useState<boolean[][]>(
     Array(9)
       .fill(null)
@@ -25,6 +35,32 @@ const Index = () => {
   );
   const [selectedCell, setSelectedCell] = useState<{ row: number; col: number } | null>(null);
   const { toast } = useToast();
+
+  const handleTypeChange = (type: SudokuType) => {
+    setSudokuType(type);
+    resetGrid(gridSize);
+  };
+
+  const handleSizeChange = (size: string) => {
+    const newSize = parseInt(size);
+    setGridSize(newSize);
+    resetGrid(newSize);
+  };
+
+  const resetGrid = (size: number) => {
+    setGrid(createEmptyGrid(size));
+    setUserEnteredCells(
+      Array(size)
+        .fill(null)
+        .map(() => Array(size).fill(false))
+    );
+    setSolvedCells(
+      Array(size)
+        .fill(null)
+        .map(() => Array(size).fill(false))
+    );
+    setSelectedCell(null);
+  };
 
   const handleCellChange = (row: number, col: number, value: number | null) => {
     if (solvedCells[row][col]) return;
@@ -45,15 +81,15 @@ const Index = () => {
 
   const handleSolve = () => {
     const gridCopy = deepCopyGrid(grid);
-    const solved = solveSudoku(gridCopy);
+    const solved = solveSudoku(gridCopy, sudokuType, gridSize);
 
     if (solved) {
-      const newSolvedCells = Array(9)
+      const newSolvedCells = Array(gridSize)
         .fill(null)
-        .map(() => Array(9).fill(false));
+        .map(() => Array(gridSize).fill(false));
 
-      for (let i = 0; i < 9; i++) {
-        for (let j = 0; j < 9; j++) {
+      for (let i = 0; i < gridSize; i++) {
+        for (let j = 0; j < gridSize; j++) {
           if (!userEnteredCells[i][j] && gridCopy[i][j] !== null) {
             newSolvedCells[i][j] = true;
           }
@@ -97,7 +133,7 @@ const Index = () => {
     }
 
     const gridCopy = deepCopyGrid(grid);
-    const solution = solveCell(gridCopy, row, col);
+    const solution = solveCell(gridCopy, row, col, sudokuType, gridSize);
 
     if (solution !== null) {
       const newGrid = deepCopyGrid(grid);
@@ -122,18 +158,7 @@ const Index = () => {
   };
 
   const handleReset = () => {
-    setGrid(createEmptyGrid());
-    setUserEnteredCells(
-      Array(9)
-        .fill(null)
-        .map(() => Array(9).fill(false))
-    );
-    setSolvedCells(
-      Array(9)
-        .fill(null)
-        .map(() => Array(9).fill(false))
-    );
-    setSelectedCell(null);
+    resetGrid(gridSize);
     toast({
       title: "Board Reset",
       description: "The puzzle has been cleared.",
@@ -144,8 +169,8 @@ const Index = () => {
     const newGrid = deepCopyGrid(grid);
     const newSolvedCells = solvedCells.map((r) => [...r]);
 
-    for (let i = 0; i < 9; i++) {
-      for (let j = 0; j < 9; j++) {
+    for (let i = 0; i < gridSize; i++) {
+      for (let j = 0; j < gridSize; j++) {
         if (solvedCells[i][j]) {
           newGrid[i][j] = null;
           newSolvedCells[i][j] = false;
@@ -174,8 +199,56 @@ const Index = () => {
           </p>
         </div>
 
+        {/* Sudoku Type and Size Selectors */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-foreground">Sudoku Type</label>
+            <Select value={sudokuType} onValueChange={handleTypeChange}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="standard">Sudoku</SelectItem>
+                <SelectItem value="sudoku-x">Sudoku X</SelectItem>
+                <SelectItem value="irregular">Irregular Sudoku</SelectItem>
+                <SelectItem value="irregular-x">Irregular Sudoku X</SelectItem>
+                <SelectItem value="hyper">Hyper Sudoku</SelectItem>
+                <SelectItem value="hyper-x">Hyper Sudoku X</SelectItem>
+                <SelectItem value="extra-region">Extra Region Sudoku</SelectItem>
+                <SelectItem value="odd-even">Odd-Even Sudoku</SelectItem>
+                <SelectItem value="offset">Offset Sudoku</SelectItem>
+                <SelectItem value="s-doku">S-doku</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-foreground">Grid Size</label>
+            <Select value={gridSize.toString()} onValueChange={handleSizeChange}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="6">6x6</SelectItem>
+                <SelectItem value="8">8x8</SelectItem>
+                <SelectItem value="9">9x9</SelectItem>
+                <SelectItem value="10">10x10</SelectItem>
+                <SelectItem value="12">12x12</SelectItem>
+                <SelectItem value="14">14x14</SelectItem>
+                <SelectItem value="15">15x15</SelectItem>
+                <SelectItem value="16">16x16</SelectItem>
+                <SelectItem value="18">18x18</SelectItem>
+                <SelectItem value="20">20x20</SelectItem>
+                <SelectItem value="21">21x21</SelectItem>
+                <SelectItem value="22">22x22</SelectItem>
+                <SelectItem value="24">24x24</SelectItem>
+                <SelectItem value="25">25x25</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+
         {/* Grid Container */}
-        <div className="flex justify-center">
+        <div className="flex justify-center overflow-auto">
           <SudokuGrid
             grid={grid}
             userEnteredCells={userEnteredCells}
@@ -183,6 +256,8 @@ const Index = () => {
             selectedCell={selectedCell}
             onCellChange={handleCellChange}
             onCellClick={handleCellClick}
+            gridSize={gridSize}
+            sudokuType={sudokuType}
           />
         </div>
 

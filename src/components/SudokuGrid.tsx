@@ -1,5 +1,5 @@
 import { SudokuCell } from "./SudokuCell";
-import type { SudokuGrid as GridType } from "@/utils/sudokuSolver";
+import type { SudokuGrid as GridType, SudokuType } from "@/utils/sudokuSolver";
 
 interface SudokuGridProps {
   grid: GridType;
@@ -8,6 +8,8 @@ interface SudokuGridProps {
   selectedCell: { row: number; col: number } | null;
   onCellChange: (row: number, col: number, value: number | null) => void;
   onCellClick: (row: number, col: number) => void;
+  gridSize: number;
+  sudokuType: SudokuType;
 }
 
 export const SudokuGrid = ({
