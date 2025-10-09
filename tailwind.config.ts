@@ -47,6 +47,20 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        success: {
+          DEFAULT: "hsl(var(--success))",
+          foreground: "hsl(var(--success-foreground))",
+        },
+        grid: {
+          border: "hsl(var(--grid-border))",
+          borderThick: "hsl(var(--grid-border-thick))",
+        },
+        cell: {
+          user: "hsl(var(--cell-user))",
+          solved: "hsl(var(--cell-solved))",
+          bg: "hsl(var(--cell-bg))",
+          hover: "hsl(var(--cell-hover))",
+        },
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",
