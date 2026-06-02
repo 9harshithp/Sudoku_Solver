@@ -1,12 +1,13 @@
+Welcome to the sudoku solver project
 Project info
 
-**URL**: https://lovable.dev/projects/a82b4d43-c7bf-481d-888d-7268e4e5ecb1
+URL: https://lovable.dev/projects/a82b4d43-c7bf-481d-888d-7268e4e5ecb1
 
 ## How can I edit this code?
 
 There are several ways of editing your application.
 
-**Use Lovable**
+Use Lovable
 
 Simply visit the [Lovable Project](https://lovable.dev/projects/a82b4d43-c7bf-481d-888d-7268e4e5ecb1) and start prompting.
 
@@ -34,13 +35,13 @@ npm i
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+Edit a file directly in GitHub
 
 - Navigate to the desired file(s).
 - Click the "Edit" button (pencil icon) at the top right of the file view.
 - Make your changes and commit the changes.
 
-**Use GitHub Codespaces**
+Use GitHub Codespaces
 
 - Navigate to the main page of your repository.
 - Click on the "Code" button (green button) near the top right.
